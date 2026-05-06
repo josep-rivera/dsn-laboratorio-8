@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "TechStore Lab 8 — Escenarios PDF",
+    "_postman_id": "techstore-lab8",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Escenario 1 — Login con MFA",
+      "item": [
+        {
+          "name": "1a. POST /auth/login (gerente) → credenciales correctas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/auth/login",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gerente@techstore.com\",\n  \"password\": \"Gerente123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1b. POST /auth/mfa/verify → codigo correcto → ACCESO CONCEDIDO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJ0aWVuZGFJZCI6IjNlMmU3M2JkLTg1YjktNGM3ZS1iMTUyLTQ2OGQzYzNhMWU1NSIsIm1mYVZlcmlmaWVkIjpmYWxzZSwic3ViIjoiZTQ4YThiNzMtZTBmNy00MDliLTg5YzAtYjVjN2UxNDI4ODJlIiwiZXhwIjoxNzc4MDcwNDI3fQ.37we-iepbjHgmAwpH3Y0AjVBaKdjRLSw0djn6RavDnA"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/auth/mfa/verify",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "auth",
+                "mfa",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"565698\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escenario 2 — RBAC: Empleado intenta crear rol → DENEGADO",
+      "item": [
+        {
+          "name": "2. POST /roles como empleado → 403 No tienes permisos de Administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJ0aWVuZGFJZCI6IjNlMmU3M2JkLTg1YjktNGM3ZS1iMTUyLTQ2OGQzYzNhMWU1NSIsInJvbGVJZHMiOlsiMDAyZjQwNjAtZjg3Ni00YjYxLTlkYmEtYWY2YzYzMzEyMjEwIl0sIm1mYVZlcmlmaWVkIjp0cnVlLCJzdWIiOiJlN2MwNzZkMy1jZGIxLTQyY2MtOTQ1Mi0xYzRmNjQxYzQxOWQiLCJleHAiOjE3NzgwNzAxOTN9.nz8IHDrQSp0IaZol8hqZfUI7sBVE8H6YAU2tXrpF87U"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/roles",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"NuevoRol\",\n  \"descripcion\": \"Intento de empleado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escenario 3 — ABAC: Gerente modifica precio → PERMITIDO",
+      "item": [
+        {
+          "name": "3. PUT /products precio como gerente Lima → 200 OK",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJ0aWVuZGFJZCI6IjNlMmU3M2JkLTg1YjktNGM3ZS1iMTUyLTQ2OGQzYzNhMWU1NSIsInJvbGVJZHMiOlsiYWViZTFlZDEtZDY5Ni00N2YzLThkNjItYzE4NGYzOGUzMDlhIl0sIm1mYVZlcmlmaWVkIjp0cnVlLCJzdWIiOiJlNDhhOGI3My1lMGY3LTQwOWItODljMC1iNWM3ZTE0Mjg4MmUiLCJleHAiOjE3NzgwNzA0Mjd9.ecEzYI6EdV9y_ySPBnhEUVepda2qzubPjvQB8VPxIw0"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/products/a71c10e5-be25-4077-a3c2-a849738baeaa",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "products",
+                "a71c10e5-be25-4077-a3c2-a849738baeaa"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 6299.99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escenario 4 — ABAC: Empleado intenta eliminar → DENEGADO",
+      "item": [
+        {
+          "name": "4. DELETE /products como empleado → 403 Empleados no pueden eliminar",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJ0aWVuZGFJZCI6IjNlMmU3M2JkLTg1YjktNGM3ZS1iMTUyLTQ2OGQzYzNhMWU1NSIsInJvbGVJZHMiOlsiMDAyZjQwNjAtZjg3Ni00YjYxLTlkYmEtYWY2YzYzMzEyMjEwIl0sIm1mYVZlcmlmaWVkIjp0cnVlLCJzdWIiOiJlN2MwNzZkMy1jZGIxLTQyY2MtOTQ1Mi0xYzRmNjQxYzQxOWQiLCJleHAiOjE3NzgwNzAxOTN9.nz8IHDrQSp0IaZol8hqZfUI7sBVE8H6YAU2tXrpF87U"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/products/a71c10e5-be25-4077-a3c2-a849738baeaa",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "products",
+                "a71c10e5-be25-4077-a3c2-a849738baeaa"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+build/
+*.log
+.DS_Store
+.atl/
+*.pdf
+SMOKE_TEST.md
+*postman_collection.json
+!TechStore_Lab8.postman_collection.json

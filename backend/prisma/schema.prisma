@@ -1,0 +1,94 @@
+// datasource has provider only — url is in prisma.config.ts (Prisma 7)
+// Runtime: use @prisma/adapter-pg with PrismaPg driver adapter
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+model Tiendas {
+  id              String    @id @default(uuid())
+  nombre          String    @unique
+  descripcion     String?
+  fecha_creacion  DateTime  @default(now())
+
+  usuarios        Usuarios[]
+  productos       Productos[]
+}
+
+model Roles {
+  id              String          @id @default(uuid())
+  nombre          String          @unique
+  descripcion     String?
+  fecha_creacion  DateTime        @default(now())
+
+  usuario_roles   UsuarioRoles[]
+}
+
+model Usuarios {
+  id                  String          @id @default(uuid())
+  email               String          @unique
+  password_hash       String
+  nombre_completo     String
+  tienda_id           String
+  mfa_habilitado      Boolean         @default(false)
+  mfa_secret          String?
+  activo              Boolean         @default(true)
+  failed_attempts     Int             @default(0)
+  locked_until        DateTime?
+  fecha_creacion      DateTime        @default(now())
+
+  tienda              Tiendas         @relation(fields: [tienda_id], references: [id])
+  usuario_roles       UsuarioRoles[]
+  productos_creados   Productos[]     @relation("ProductosCreadosPor")
+  roles_asignados     UsuarioRoles[]  @relation("RolesAsignadosPor")
+  audit_logs          AuditLogs[]
+}
+
+model UsuarioRoles {
+  id              String    @id @default(uuid())
+  usuario_id      String
+  rol_id          String
+  asignado_por    String
+  fecha_asignacion DateTime  @default(now())
+
+  usuario         Usuarios  @relation(fields: [usuario_id], references: [id])
+  rol             Roles     @relation(fields: [rol_id], references: [id])
+  asignador       Usuarios  @relation("RolesAsignadosPor", fields: [asignado_por], references: [id])
+
+  @@unique([usuario_id, rol_id])
+}
+
+model Productos {
+  id                  String    @id @default(uuid())
+  nombre              String
+  descripcion         String?
+  precio              Decimal
+  stock               Int       @default(0)
+  categoria           String
+  tienda_id           String
+  es_premium          Boolean   @default(false)
+  creado_por          String
+  fecha_creacion      DateTime  @default(now())
+  fecha_actualizacion DateTime  @updatedAt
+
+  tienda              Tiendas   @relation(fields: [tienda_id], references: [id])
+  creador             Usuarios  @relation("ProductosCreadosPor", fields: [creado_por], references: [id])
+}
+
+model AuditLogs {
+  id              String    @id @default(uuid())
+  usuario_id      String?
+  accion          String
+  recurso_tipo    String
+  recurso_id      String?
+  detalle         Json?
+  resultado       String
+  fecha           DateTime  @default(now())
+
+  usuario         Usuarios? @relation(fields: [usuario_id], references: [id])
+}
